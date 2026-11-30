@@ -41,6 +41,8 @@ class ButtonTest : public QMainWindow
     void enable_ui(bool);
     void run_emulation();
 
+    void closeEvent(QCloseEvent* event);
+
 public:
     ButtonTest(QWidget *parent = nullptr);
     ~ButtonTest();
