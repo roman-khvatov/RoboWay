@@ -704,7 +704,7 @@
       "intersheets_ref_own_page": false,
       "intersheets_ref_prefix": "",
       "intersheets_ref_short": false,
-      "intersheets_ref_show": false,
+      "intersheets_ref_show": true,
       "intersheets_ref_suffix": "",
       "junction_size_choice": 3,
       "label_size_ratio": 0.375,
@@ -733,7 +733,7 @@
         "uuid": "18f612d4-c3df-415c-b807-f68981e366ec"
       }
     ],
-    "used_designators": "#FLG1-5,#PWR1-84,#PWR95-97,AE1,BT1,BUZ1,C1-49,Card1,D1-10,J1-4,JP1-2,L1-3,Q1-5,R1-51,SW1,U1-12,USB1",
+    "used_designators": "#FLG1-5,#PWR1-85,#PWR95-98,AE1,BT1,BUZ1,C1-49,Card1,D1-10,H1-5,J1-5,JP1-2,L1-3,Q1-5,R1-53,SW1-2,TP1,U1-13,USB1",
     "variants": []
   },
   "sheets": [

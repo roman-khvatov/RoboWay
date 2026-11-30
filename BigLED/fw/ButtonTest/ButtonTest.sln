@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ButtonTest", "ButtonTest.vcxproj", "{B32623B5-1493-4556-94ED-9F250DF0E834}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B32623B5-1493-4556-94ED-9F250DF0E834}.Debug|x64.ActiveCfg = Debug|x64
+		{B32623B5-1493-4556-94ED-9F250DF0E834}.Debug|x64.Build.0 = Debug|x64
+		{B32623B5-1493-4556-94ED-9F250DF0E834}.Release|x64.ActiveCfg = Release|x64
+		{B32623B5-1493-4556-94ED-9F250DF0E834}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C5E6B9C7-969D-4A21-B62B-5FE68F62F208}
+	EndGlobalSection
+EndGlobal
