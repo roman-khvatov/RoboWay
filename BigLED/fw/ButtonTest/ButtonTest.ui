@@ -627,7 +627,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <bool>false</bool>
    </attribute>
   </widget>
-  <widget class="QStatusBar" name="statusBar"/>
   <action name="actionFull_Test">
    <property name="text">
     <string>Full Test</string>

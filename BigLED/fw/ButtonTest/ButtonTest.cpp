@@ -12,11 +12,20 @@ ButtonTest::ButtonTest(QWidget *parent)
     pult_emul = new PultEmul;
     connect(local_gpio_sender, SIGNAL(send_gpio_value(bool)), this, SLOT(set_gpio_value(bool)), Qt::QueuedConnection);
 
+    enable_ui(false);
     open_ch347();
 }
 
 ButtonTest::~ButtonTest()
 {}
+
+void ButtonTest::enable_ui(bool enable)
+{
+    ui.SendButton->setEnabled(enable);
+    ui.ReadButton->setEnabled(enable);
+    ui.actionFull_Test->setEnabled(enable);
+    if (!enable) pult_emul->hide();
+}
 
 static void gpio_int_routine(unsigned char* buffer)
 {
@@ -109,6 +118,7 @@ void ButtonTest::open_ch347()
         }
 
         ch347_initialized = true;
+        enable_ui(true);
         return;
     } while(0);
     CH347Uart_Close(0);
@@ -145,6 +155,7 @@ void ButtonTest::close_ch347()
     CH347CloseDevice(0);
     ch347_initialized = false;
     message("CH347 closed");
+    enable_ui(false);
 }
 
 void ButtonTest::on_actionOptions_triggered()
@@ -172,10 +183,15 @@ void ButtonTest::set_gpio_value(bool value)
         first_init = false;
     }
     const char* state = value == starting_interrupt_value ? "Active" : "Passive";
-    message(QString("Int: %1 -> %2 [%3]").arg(interrupt_value).arg(value).arg(state));
+    message(QString("<b>INT:</b> %1 -> %2 [%3]").arg(interrupt_value).arg(value).arg(state));
     interrupt_value = value;
     ui.IntLineLabel->setText(
         QString("<html><head/><body><p>INT Line Value: <span style=\"font - weight:700;\">%1 (%2)</span></p></body></html>")
             .arg(interrupt_value?"HIGH":"LOW").arg(state));
-    // if (value == starting_interrupt_value) run_emulation();
+    if (value == starting_interrupt_value && pult_emul->isVisible()) run_emulation();
+}
+
+void ButtonTest::run_emulation()
+{
+
 }

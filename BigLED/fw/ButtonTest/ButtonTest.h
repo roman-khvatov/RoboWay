@@ -38,6 +38,9 @@ class ButtonTest : public QMainWindow
 
     void dump_info(mDeviceInforS&);
 
+    void enable_ui(bool);
+    void run_emulation();
+
 public:
     ButtonTest(QWidget *parent = nullptr);
     ~ButtonTest();
