@@ -14,4 +14,6 @@ class DialogOptions : public QDialog {
 public:
     DialogOptions(OptionsDef&);
 
+    // Run dialog, fill back all options and return 'true' if reinitialization reqired
+    bool run();
 };

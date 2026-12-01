@@ -37,7 +37,7 @@
            <item>
             <widget class="QTabWidget" name="CmaSelectorTabs">
              <property name="currentIndex">
-              <number>0</number>
+              <number>5</number>
              </property>
              <widget class="QWidget" name="tab_1">
               <attribute name="title">
@@ -413,17 +413,37 @@
                     </widget>
                    </item>
                    <item>
-                    <widget class="QCheckBox" name="BtnOptARep1">
+                    <widget class="QLabel" name="label_5">
                      <property name="text">
-                      <string>ARep 1</string>
+                      <string>Autorepeat:</string>
+                     </property>
+                     <property name="buddy">
+                      <cstring>ARSelector</cstring>
                      </property>
                     </widget>
                    </item>
                    <item>
-                    <widget class="QCheckBox" name="BtnOptARep2">
-                     <property name="text">
-                      <string>ARep 2</string>
-                     </property>
+                    <widget class="QComboBox" name="ARSelector">
+                     <item>
+                      <property name="text">
+                       <string>None</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Single AR1</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Single AR1 &amp; AR2</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>AR1 &amp; recurrent AR2</string>
+                      </property>
+                     </item>
                     </widget>
                    </item>
                    <item>
