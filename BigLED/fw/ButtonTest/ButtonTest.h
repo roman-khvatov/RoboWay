@@ -45,9 +45,6 @@ class ButtonTest : public QMainWindow
     QByteArray uart_buffer;
     QThread* uart_thread = NULL;
 
-    // Image of Pult internals
-    uint8_t buttons_setup[13] = {};
-
     bool ch347_initialized = false;
     bool first_init = true;
     bool interrupt_value = false;
@@ -81,14 +78,22 @@ class ButtonTest : public QMainWindow
     // Dump to Actions pane and return value from i2c_decode/i2c_decode_recieve_part call (or -3 if error in i2c_exchange)
     int i2c_exchange(QByteArray sent_data, int recv_data_len);
 
-    // Fill data to send to I2C interface to 'data' (data will be prefilled by I2C address)
-    // Return count of additional data to recieve
-    int fill_data_to_send(QByteArray& data);
+    // Read data while available
+    void i2c_read_all();
+
+    // Get data to send to I2C interface
+    // Return data byte(s) or empty array if contents of tab is invalid
+    QByteArray get_data_to_send(QString& err_msg, int tab_index=-1);
+    QList<std::pair<QByteArray, int>> process_custom_cmd(); // Process text from 'Custom' tab
 
     // Callbacks for decoder of input I2C packet
-    void decoded_qenc(int) {}
-    void decoded_button(int index, int action) {}
+    void decoded_qenc(int);
+    void decoded_button(int index, int action);
     void decoded_data_len(int) {}
+    void encoded_btn_setup(int btn_index, int mask);
+
+    void update_page_arep();
+    void update_page_buttons();
 
 public:
     ButtonTest(QWidget *parent = nullptr);

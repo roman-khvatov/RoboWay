@@ -1,6 +1,9 @@
 #include "ButtonTest.h"
 #include "DialogOptions.h"
 
+#include <QMessageBox>
+#include <QSyntaxHighlighter>
+
 #define GPIO_N 6
 #define I2C_DEF_ADDR1 0x54
 #define I2C_DEF_ADDR2 0x56
@@ -9,11 +12,33 @@ static GPIOStateSender* local_gpio_sender;
 static bool local_gpio_sender_in_thread;
 static UARTWorker* local_uart_worker;
 
+class CustomScriptSyntax : public QSyntaxHighlighter {
+    QTextCharFormat c_comment, c_data, c_error;
+
+public:
+    CustomScriptSyntax(QTextDocument* parent) : QSyntaxHighlighter(parent)
+    {
+        c_error.setBackground(Qt::red);        
+        c_comment.setForeground(Qt::green);
+    }
+    void highlightBlock(const QString&);
+};
+
+
 ButtonTest::ButtonTest(QWidget *parent)
     : QMainWindow(parent)
 {
     ui.setupUi(this);
     pult_emul = new PultEmul;
+
+    connect(ui.ARep1Edit, &QLineEdit::textChanged, this, [this](QString) {update_page_arep();});
+    connect(ui.ARep2Edit, &QLineEdit::textChanged, this, [this](QString) {update_page_arep(); });
+    connect(ui.ButtonIndexCB, &QComboBox::currentIndexChanged, this, [this](int) {update_page_buttons();});
+    connect(ui.BtnOptPress, &QCheckBox::checkStateChanged, this, [this](Qt::CheckState) {update_page_buttons(); });
+    connect(ui.BtnOptRelease, &QCheckBox::checkStateChanged, this, [this](Qt::CheckState) {update_page_buttons(); });
+    connect(ui.ARSelector, &QComboBox::currentIndexChanged, this, [this](int) {update_page_buttons(); });
+
+    new CustomScriptSyntax(ui.CustomI2CScript->document());
 
     enable_ui(false);
     open_ch347();
@@ -312,9 +337,10 @@ void ButtonTest::i2c_decode_send_part(QByteArray data)
             {
                 int btn_idx = cmd >> 4;
                 int bits = cmd & 15;
+                encoded_btn_setup(btn_idx, bits);
                 QString m = "//    Button #";
-                if (btn_idx == 15) {m += "[ALL]"; memset(&buttons_setup, bits, sizeof(buttons_setup)); } else
-                if (btn_idx) {m += QString::asprintf("%d", btn_idx); buttons_setup[btn_idx-1] = bits;}
+                if (btn_idx == 15) m += "[ALL]"; else
+                if (btn_idx) m += QString::asprintf("%d", btn_idx);
                 else {message("//    Unknown command", ML_Error); break;}
                 m += " -";
                 if (!bits) m += " Disabled";
@@ -393,7 +419,7 @@ int ButtonTest::i2c_decode_recieve_part(QByteArray data)
                     if (btn_idx == 0 || btn_idx >= 14) message("//    Unknown answer", ML_Error); else
                     {
                         static const char* m[] = {"Release", "Press", "Auto Repeat 1", "Auto Repeat 2"};
-                        message(QString::asprintf("//    Button #%d - %s", btn_idx, m[action]), ML_Comment);
+                        message(QString::asprintf("//    Button #%d - ", btn_idx) + m[action], ML_Comment);
                         decoded_button(btn_idx-1, action);
                     }
                 }
@@ -414,35 +440,37 @@ int ButtonTest::i2c_decode_recieve_part(QByteArray data)
 int ButtonTest::i2c_decode(QByteArray sent_data, QByteArray recv_data, int ack_cnt)
 {
     if (sent_data.isEmpty()) {message("Empty I2C transaftion ???", ML_Error); return -2;}
+    auto mode = ML_Info;
+    QString suff;
+    if (ack_cnt < sent_data.size() + recv_data.size())
+    {
+        mode = ML_Error;
+        if (!ack_cnt) suff = " [NACK]";
+        else suff = QString::asprintf(" [ACK: %d &lt; %d]", ack_cnt, sent_data.size());
+    }
     if (sent_data.size() == 1) // No data to send
     {
         if (recv_data.isEmpty()) // Empty I2C trransaction ?
         {
-            message(QString::asprintf("<b>I2C:</b> [%02X] ?", sent_data[0]), ML_Info);
+            message(QString::asprintf("<b>I2C:</b> [%02X] ?", sent_data[0]) + suff, mode);
             return -2;
         }
         // Recieve only transaction
-        message(QString::asprintf("<b>I2C:</b> [%02X] < %s", sent_data[0], QString::fromLatin1(recv_data.toHex(' '))), ML_Info);
+        auto d = QString::fromLatin1(recv_data.toHex(' '));
+        message(QString::asprintf("<b>I2C:</b> [%02X] &lt; ", sent_data[0]) + d + suff, mode);
         return i2c_decode_recieve_part(recv_data);
-    }
-    auto mode = ML_Info;
-    QString suff;
-    if (ack_cnt < sent_data.size())
-    {
-        mode = ML_Error;
-        suff = QString::asprintf(" [ACK: %d < %d]", ack_cnt, sent_data.size());
     }
     if (recv_data.isEmpty())
     {
         // Send only
         QString dump = QString::fromLatin1(sent_data.mid(1).toHex(' '));
-        message(QString::asprintf("<b>I2C:</b> [%02X] > %s%s", sent_data[0], dump, suff), mode);
+        message(QString::asprintf("<b>I2C:</b> [%02X] &gt; ", sent_data[0]) + dump + suff, mode);
         i2c_decode_send_part(sent_data);
         return -2;
     }
     // Send + Recieve
     QString dump = QString::fromLatin1(sent_data.mid(1).toHex(' '));
-    message(QString::asprintf("<b>I2C:</b> [%02X] > %s < %s%s", sent_data[0], dump, QString::fromLatin1(recv_data.toHex(' ')), suff), mode);
+    message(QString::asprintf("<b>I2C:</b> [%02X] &gt; ", sent_data[0]) + dump + " &lt; " + QString::fromLatin1(recv_data.toHex(' ')) + suff, mode);
     message("//    Send:", ML_Info);
     i2c_decode_send_part(sent_data);
     message("//    Recieve:", ML_Info);
@@ -459,12 +487,14 @@ QByteArray ButtonTest::i2c_addr(bool is_read_req)
 
 int ButtonTest::i2c_exchange(QByteArray sent_data, int recv_data_len)
 {
-    char buffer[1024];
+    char buffer[1024] = {};
     if (recv_data_len > 1024)
     {
         message(QString::asprintf("I2C: Request to read %d bytes (max 1K allowed)", recv_data_len), ML_Error);
         return -3;
     }
+    // CH347I2C_SetIgnoreNack(0,1);
+
     ULONG ack_cnt=0;
     if (!CH347StreamI2C_RetACK(0,       // Specify the device number
         sent_data.size(), // The number of bytes of data to write
@@ -479,42 +509,339 @@ int ButtonTest::i2c_exchange(QByteArray sent_data, int recv_data_len)
     return i2c_decode(sent_data, QByteArray(buffer, recv_data_len), ack_cnt);
 }
 
+void ButtonTest::i2c_read_all()
+{
+    int min_len = ui.BtnStateIncluded->checkState() != Qt::Unchecked ? 2 : 0;
+    min_len += 4;
+    int result = i2c_exchange(i2c_addr(true), min_len);
+    for(int try_cnt=0; try_cnt < 100; ++try_cnt)
+    {
+        if (result <= 0) return;
+        result = i2c_exchange(i2c_addr(true), result);
+    }
+    QMessageBox::critical(NULL, "Error", "Unable to obtain complete data after 100 read attempts");
+}
+
 void ButtonTest::on_ReadButton_clicked()
 {
     int rd_len = ui.BytesToRead->value();
-    if (rd_len == 0)
-    {
-        int min_len = ui.BtnStateIncluded->checkState() != Qt::Unchecked ? 2 : 0;
-        min_len += 4;
-        auto result = i2c_exchange(i2c_addr(true), min_len);
-        if (result > 0) i2c_exchange(i2c_addr(true), result);
-    }
-    else
-    {
-        i2c_exchange(i2c_addr(true), rd_len);
-    }
+    if (rd_len == 0) i2c_read_all();
+    else i2c_exchange(i2c_addr(true), rd_len);
 }
 
 
 void ButtonTest::on_SendButton_clicked()
 {
-    QByteArray data = i2c_addr(false);
-    int recv_len = fill_data_to_send(data);
-    i2c_exchange(data, recv_len);
+    if (ui.CmdSelectorTabs->currentIndex() != 6)
+    {
+        QString err_msg;
+        auto d = get_data_to_send(err_msg);
+        if (d.isEmpty()) QMessageBox::critical(NULL, "Error", err_msg);
+        else i2c_exchange(i2c_addr(false) + d, 0);
+    }
+    else
+    {
+        for(auto [d, rd_len]: process_custom_cmd()) i2c_exchange(d, rd_len);
+    }
 }
 
-// Fill data to send to I2C interface to 'data' (data will be prefilled by I2C address)
-// Return count of additional data to recieve
-int ButtonTest::fill_data_to_send(QByteArray& data)
+// Get data to send to I2C interface
+// Return data byte(s) or empty array if contents of tab is invalid
+QByteArray ButtonTest::get_data_to_send(QString& err_msg, int tab_index)
 {
-    return 0;
+    bool ok;
+    if (tab_index == -1) tab_index = ui.CmdSelectorTabs->currentIndex();
+    switch (tab_index)
+    {
+        case 0: return QByteArray(1, 0);
+        case 1: return QByteArray(1, 1);
+        case 2: return QByteArray(1, 2);
+        case 3: 
+            {
+                QByteArray data(1, 3); 
+                int d = ui.ARep1Edit->text().toInt(&ok);
+                if (!ok)
+                {
+                    err_msg = "ARep1 value is not a valid integer";
+                    return {};
+                }
+                if (uint8_t(d) != d)
+                {
+                    err_msg = "ARep1 value out of bounds: 0-255 expected";
+                    return {};
+                }
+                data.push_back(d);
+                if (!ui.ARep2Edit->text().isEmpty())
+                {
+                    d = ui.ARep2Edit->text().toInt(&ok);
+                    if (!ok) 
+                    {
+                        err_msg = "ARep2 value is not a valid integer";
+                        return {};
+                    }
+                    if (uint8_t(d) != d)
+                    {
+                        err_msg = "ARep2 value out of bounds: 0-255 expected";
+                        return {};
+                    }
+                    data.push_back(d);
+                }
+                return data;
+            }
+        case 4: return QByteArray(1, 4);
+        case 5: 
+            {
+                int idx = ui.ButtonIndexCB->currentIndex()+1;
+                if (idx == 14) idx = 15;
+                idx <<= 4;
+                if (ui.BtnOptPress->checkState() != Qt::Unchecked) idx |= 1;
+                if (ui.BtnOptRelease->checkState() != Qt::Unchecked) idx |= 2;
+                idx |= ui.ARSelector->currentIndex() << 2;
+                return QByteArray(1, idx);
+            }
+        default: return {};
+    }
 }
+
+enum class ScriptTokenType {
+    Hex,
+    Space,
+    R,
+    Length,
+    Comment,
+    Invalid
+};
+
+struct ScriptToken {
+    ScriptTokenType type;
+    int value;
+    int start;
+    int end;
+    QString error;
+};
+
+static QString get_script_error(const QList<ScriptToken>& script)
+{
+    QString acc;
+    for (auto& item : script)
+    {
+        if (!item.error.isEmpty())
+        {
+            if (!acc.isEmpty()) acc += '\n';
+            acc += item.error;
+        }
+    }
+    return acc;
+}
+
+static std::pair<QByteArray, int> get_script_data(const QList<ScriptToken>& script)
+{
+    QByteArray acc;
+    int len=0;
+    for (const auto& item : script)
+    {
+        if (item.type == ScriptTokenType::Hex) acc.push_back(item.value); else
+        if (item.type == ScriptTokenType::Length) len = item.value;
+    }
+    return {acc, len};
+}
+
+static QList<ScriptToken> compile_script(QString line)
+{
+    static QRegularExpression expression("([0-9a-fA-F]+)|(//.*$)|(\\s+)|(.)");
+    QList<ScriptToken> result;
+    QRegularExpressionMatchIterator i = expression.globalMatch(line);
+    while (i.hasNext())
+    {
+        QRegularExpressionMatch match = i.next();
+        ScriptToken tok;
+
+        auto std_part = [&](bool accept_r) -> bool {
+            if (!match.captured(3).isNull())
+            {
+                tok.type = ScriptTokenType::Space;
+                tok.start = match.capturedStart(3);
+                tok.end = match.capturedEnd(3);
+                result.push_back(tok);
+                return false;
+            }
+            if (!match.captured(2).isNull())
+            {
+                tok.type = ScriptTokenType::Comment;
+                tok.start = match.capturedStart(2);
+                tok.end = match.capturedEnd(2);
+                result.push_back(tok);
+                return false;
+            }
+            QString s = match.captured(4);
+            tok.start = match.capturedStart(4);
+            tok.end = match.capturedEnd(4);
+            if (accept_r && (s == "R" || s == "r"))
+            {
+                tok.type = ScriptTokenType::R;
+                result.push_back(tok);
+                return true;
+            }
+            if (!result.isEmpty() && result.back().type == ScriptTokenType::Invalid)
+            {
+                auto& b = result.back();
+                b.end = tok.end;
+                b.error += s;
+            }
+            else
+            {
+                tok.type = ScriptTokenType::Invalid;
+                tok.error = "Unexpected symbol: " + s;
+                result.push_back(tok);
+            }
+            return false;
+        };
+
+        QString s = match.captured(1);
+        if (!s.isNull()) 
+        {
+            tok.type = ScriptTokenType::Hex;
+            tok.start = match.capturedStart(1);
+            tok.end = match.capturedEnd(1);
+            tok.value = s.toInt(NULL, 16);
+            if (s.size() != 2) tok.error = "HEX data should take 2 symbols, but got " + s;
+            result.push_back(tok);
+        }
+        else if (std_part(true))
+        {
+            bool has_len = false;
+            while (i.hasNext())
+            {
+                match = i.next();
+                QString s = match.captured(1);
+                if (s.isNull()) std_part(false); else
+                {
+                    bool ok;
+                    tok.type = ScriptTokenType::Length;
+                    tok.start = match.capturedStart(1);
+                    tok.end = match.capturedEnd(1);
+                    tok.value = s.toInt(&ok);
+                    if (has_len)
+                    {
+                        tok.error = "Only one integer expected after 'R'";
+                    }
+                    else
+                    {
+                        has_len = true;
+                        if (!ok)
+                        {
+                            tok.error = "Integer expected after 'R', but found " + s;
+                        }
+                    }
+                    result.push_back(tok);
+                }
+            }
+            if (!has_len)
+            {
+                for (auto& item : result)
+                {
+                    if (item.type == ScriptTokenType::R)
+                    {
+                        item.error = "Length expected after 'R'";
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
+QList<std::pair<QByteArray, int>> ButtonTest::process_custom_cmd() // Process text from 'Custom' tab
+{
+    QList<std::pair<QByteArray, int>> result;
+    QString txt = ui.CustomI2CScript->toPlainText();    
+    for (auto line : txt.split('\n', Qt::SkipEmptyParts))
+    {
+        auto script = compile_script(line);
+        auto err_msg = get_script_error(script);
+        if (!err_msg.isEmpty())
+        {
+            QMessageBox::critical(NULL, "Error", err_msg);
+            return {};
+        }
+        auto sdata = get_script_data(script);
+        if (!sdata.first.isEmpty() || sdata.second) result.push_back(sdata);
+    }
+    return result;
+}
+
+void ButtonTest::update_page_arep()
+{
+    QString msg;
+    QByteArray data = get_data_to_send(msg, 3);
+    if (msg.isEmpty())
+    {
+        ui.AutoRepeatLabel->setText("<html><head/><body><p>Command: <b>03 &lt;A1&gt; [&lt;A2&gt;] - " + data.toHex(' ') + "</b></p></body></html>");
+    }
+    else
+    {
+        ui.AutoRepeatLabel->setText("<html><head/><body><p><span style=\"font-weight:700;color:#ff0000;\">ERROR: " + msg + "</span></p></body></html>");
+    }
+
+}
+
+void ButtonTest::update_page_buttons()
+{
+    QString msg;
+    QByteArray data = get_data_to_send(msg, 5);
+    if (msg.isEmpty())
+    {
+        ui.ButtonSetupLabel->setText("<html><head/><body><p>Command: (<span style=\"font-weight:700;\">IIII MMM): " + data.toHex(' ') + "</span></p></body></html>");
+    }
+    else
+    {
+        ui.ButtonSetupLabel->setText("<html><head/><body><p><span style=\"font-weight:700;color:#ff0000;\">ERROR: " + msg + "</span></p></body></html>");
+    }
+}
+
+void CustomScriptSyntax::highlightBlock(const QString& data)
+{
+    auto script = compile_script(data);
+    for (auto& item : script)
+    {
+        QTextCharFormat* cc = &c_data;
+        if (!item.error.isEmpty()) cc = &c_error; else
+        if (item.type == ScriptTokenType::Comment) cc = &c_comment;
+        setFormat(item.start, item.end-item.start, *cc);
+    }
+}
+
+void ButtonTest::decoded_qenc(int value)
+{
+    if (pult_emul->isVisible()) pult_emul->qenc_do(value);
+}
+
+void ButtonTest::decoded_button(int index, int action)
+{
+    if (pult_emul->isVisible())
+    {
+        switch(action)
+        {
+            case 0: pult_emul->release_button(index); break;
+            case 1: pult_emul->push_button(index); break;
+            default: pult_emul->arep_push_button(index); break;
+        }
+    }
+}
+
+void ButtonTest::encoded_btn_setup(int btn_index, int mask)
+{
+    if (btn_index == 15) btn_index = -1; else --btn_index;
+    pult_emul->track_button(btn_index, mask & 2);
+}
+
 
 void ButtonTest::run_emulation()
 {
-    ULONG s=6;
-    CH347Uart_Write(0,     // Specify the device number
-        (void*)"Test!\n",    // Points to a buffer large enough to hold the read data
-        &s); // Refers to the length unit. The input is the length to be read and the return is the actual length to be read
-
+//    ULONG s=6;
+//    CH347Uart_Write(0,     // Specify the device number
+//        (void*)"Test!\n",    // Points to a buffer large enough to hold the read data
+//        &s); // Refers to the length unit. The input is the length to be read and the return is the actual length to be read
+    i2c_read_all();
 }

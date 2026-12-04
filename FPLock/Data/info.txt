@@ -290,6 +290,7 @@ LL4148-GS08        C68883  (486K, 0.015/5)                                      
 PCBA - ordered:
 IP2315             C2764357 (4458, 0.98/1) Switcher. USB-PD, 12V max, 4.8A (Adjustable) QFN    (Iq - 200uA)
 CYN5040-22UH       C2879700 (17K, 0.11/5)    1.4/1.8A, 129mOhm  smd 5x5     (1-5MHz)
+74LVC1G123DC,125-JSM  C53114387
 =============================
 Gear - PA12-HP Nylon
 =============================
