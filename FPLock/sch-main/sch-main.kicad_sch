@@ -5606,9 +5606,9 @@
 		)
 		(uuid "64fbbcf3-d47f-405a-8d98-bc88e293e9e6")
 	)
-	(text "100ms"
+	(text "440ms"
 		(exclude_from_sim no)
-		(at 159.766 128.778 0)
+		(at 160.274 128.778 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5984,7 +5984,7 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 118.11) (xy 142.24 118.11)
+			(xy 128.27 118.11) (xy 138.43 118.11)
 		)
 		(stroke
 			(width 0)
@@ -6064,7 +6064,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 119.38) (xy 142.24 118.11)
+			(xy 138.43 119.38) (xy 138.43 118.11)
 		)
 		(stroke
 			(width 0)
@@ -6221,16 +6221,6 @@
 			(type default)
 		)
 		(uuid "2b7dd877-e118-4091-9d23-0d8d93391e71")
-	)
-	(wire
-		(pts
-			(xy 146.05 128.27) (xy 146.05 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2ccd540d-9a3b-419b-a1e2-e7b8bc3c5af8")
 	)
 	(wire
 		(pts
@@ -6804,7 +6794,7 @@
 	)
 	(wire
 		(pts
-			(xy 146.05 132.08) (xy 139.7 132.08)
+			(xy 139.7 128.27) (xy 156.21 128.27)
 		)
 		(stroke
 			(width 0)
@@ -7094,16 +7084,6 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 128.27) (xy 146.05 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8f176446-b582-48dd-b29e-86bce87d9bfc")
-	)
-	(wire
-		(pts
 			(xy 179.07 54.61) (xy 179.07 73.66)
 		)
 		(stroke
@@ -7184,7 +7164,7 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 119.38) (xy 240.03 119.38)
+			(xy 181.61 119.38) (xy 240.03 119.38)
 		)
 		(stroke
 			(width 0)
@@ -7274,7 +7254,7 @@
 	)
 	(wire
 		(pts
-			(xy 139.7 132.08) (xy 139.7 137.16)
+			(xy 139.7 128.27) (xy 139.7 137.16)
 		)
 		(stroke
 			(width 0)
@@ -7704,7 +7684,7 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 105.41) (xy 167.64 119.38)
+			(xy 181.61 105.41) (xy 181.61 119.38)
 		)
 		(stroke
 			(width 0)
@@ -7814,7 +7794,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 127) (xy 142.24 129.54)
+			(xy 138.43 127) (xy 138.43 129.54)
 		)
 		(stroke
 			(width 0)
@@ -7914,7 +7894,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 129.54) (xy 128.27 129.54)
+			(xy 138.43 129.54) (xy 128.27 129.54)
 		)
 		(stroke
 			(width 0)
@@ -8004,7 +7984,7 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 105.41) (xy 167.64 105.41)
+			(xy 157.48 105.41) (xy 181.61 105.41)
 		)
 		(stroke
 			(width 0)
@@ -12139,7 +12119,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 142.24 123.19 0)
+		(at 138.43 123.19 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12150,7 +12130,7 @@
 		(fields_autoplaced yes)
 		(uuid "24c2474b-365a-40e2-b87d-28a5d5170916")
 		(property "Reference" "C48"
-			(at 146.05 121.9199 0)
+			(at 142.24 121.9199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12161,7 +12141,7 @@
 			)
 		)
 		(property "Value" "22.0x25V"
-			(at 146.05 124.4599 0)
+			(at 142.24 124.4599 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12172,7 +12152,7 @@
 			)
 		)
 		(property "Footprint" "locals:C_1210_3225Metric_Pad1.33x2.70mm_HandSolderExt"
-			(at 143.2052 127 0)
+			(at 139.3952 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12183,7 +12163,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 123.19 0)
+			(at 138.43 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12194,7 +12174,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 142.24 123.19 0)
+			(at 138.43 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14119,7 +14099,7 @@
 				)
 			)
 		)
-		(property "Value" "100K"
+		(property "Value" "200K"
 			(at 145.034 139.954 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14487,6 +14467,85 @@
 			(project "sch-main"
 				(path "/18f612d4-c3df-415c-b807-f68981e366ec"
 					(reference "#PWR023")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 160.02 137.16 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5f418191-c37a-4dd2-a0c3-d87abaf12bb2")
+		(property "Reference" "C27"
+			(at 160.02 133.096 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "2.2"
+			(at 162.814 135.636 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+			(at 156.21 138.1252 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 160.02 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "30be9436-7f13-4dd5-aa5f-960b7404cbe7")
+		)
+		(pin "2"
+			(uuid "249c4f8c-17f0-4aed-9eed-7ded77a47f7a")
+		)
+		(instances
+			(project "sch-main"
+				(path "/18f612d4-c3df-415c-b807-f68981e366ec"
+					(reference "C27")
 					(unit 1)
 				)
 			)
@@ -18198,7 +18257,7 @@
 		(dnp no)
 		(uuid "be88ddd3-9b67-437b-a0d4-0aaeae16d74e")
 		(property "Reference" "R16"
-			(at 154.432 148.082 90)
+			(at 158.496 142.24 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18208,7 +18267,7 @@
 			)
 		)
 		(property "Value" "100"
-			(at 159.512 148.082 90)
+			(at 158.75 147.574 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18275,7 +18334,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "c0dfacda-f130-43d5-b4fa-d8113ffa4bdf")
 		(property "Reference" "#PWR089"
 			(at 157.48 142.24 0)
@@ -18289,7 +18347,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 160.02 142.2399 90)
+			(at 166.624 140.462 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19289,85 +19347,6 @@
 			(project "sch-main"
 				(path "/18f612d4-c3df-415c-b807-f68981e366ec"
 					(reference "R14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 160.02 137.16 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e7ec7805-d24c-4b5a-8e2b-73ab22847712")
-		(property "Reference" "C44"
-			(at 155.956 134.874 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10.0x50V"
-			(at 153.924 139.7 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "locals:C_1206_3216Metric_Pad1.33x1.80mm_HandSolderPlus"
-			(at 156.21 138.1252 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 160.02 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "17774b7a-45fc-409f-a3a5-0f79a7987066")
-		)
-		(pin "2"
-			(uuid "aa93a410-282f-4f38-9b73-5e13561cb687")
-		)
-		(instances
-			(project "sch-main"
-				(path "/18f612d4-c3df-415c-b807-f68981e366ec"
-					(reference "C44")
 					(unit 1)
 				)
 			)
