@@ -6034,16 +6034,6 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 97.79) (xy 132.08 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "160b46b3-3733-4142-b2a7-1ea7c11551ec")
-	)
-	(wire
-		(pts
 			(xy 245.11 25.4) (xy 248.92 25.4)
 		)
 		(stroke
@@ -6454,6 +6444,16 @@
 	)
 	(wire
 		(pts
+			(xy 115.57 97.79) (xy 132.08 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f409619-c7a0-4121-af2f-d48e063f284f")
+	)
+	(wire
+		(pts
 			(xy 113.03 124.46) (xy 113.03 120.65)
 		)
 		(stroke
@@ -6481,6 +6481,16 @@
 			(type default)
 		)
 		(uuid "5393e0f7-eeaa-4482-86de-8db71aeffa62")
+	)
+	(wire
+		(pts
+			(xy 104.14 97.79) (xy 102.87 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "541122c4-57b7-46a4-a7e8-f3823e136a1b")
 	)
 	(wire
 		(pts
@@ -6771,6 +6781,16 @@
 			(type default)
 		)
 		(uuid "73b94723-bfdf-4fbd-9793-5a524651b703")
+	)
+	(wire
+		(pts
+			(xy 115.57 95.25) (xy 115.57 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "73d77235-1940-463c-91f5-169f712e6cfc")
 	)
 	(wire
 		(pts
@@ -7964,7 +7984,7 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 95.25) (xy 102.87 95.25)
+			(xy 102.87 95.25) (xy 115.57 95.25)
 		)
 		(stroke
 			(width 0)
@@ -11368,7 +11388,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "easyeda2kicad:SOD-80_L3.5-W1.5-RD"
+		(property "Footprint" "locals:SOD-80_L3.5-W1.5-RD"
 			(at 48.26 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -11379,7 +11399,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf"
+		(property "Datasheet" ""
 			(at 48.26 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -11390,7 +11410,7 @@
 				)
 			)
 		)
-		(property "Description" "100V 0.15A standard switching diode, DO-35"
+		(property "Description" ""
 			(at 48.26 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -11413,6 +11433,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 48.26 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C68883"
 			(at 48.26 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -14159,7 +14190,8 @@
 	)
 	(symbol
 		(lib_id "Device:Antenna_Loop")
-		(at 88.9 105.41 90)
+		(at 88.9 102.87 90)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14169,7 +14201,7 @@
 		(dnp no)
 		(uuid "5218b0d6-a5d7-40b0-b582-cc9695d7193b")
 		(property "Reference" "AE1"
-			(at 84.328 101.092 90)
+			(at 84.328 107.188 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14179,7 +14211,7 @@
 			)
 		)
 		(property "Value" "NFC"
-			(at 88.9 104.394 90)
+			(at 88.9 103.886 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14189,7 +14221,7 @@
 			)
 		)
 		(property "Footprint" "Connector_JST:JST_XH_S2B-XH-A_1x02_P2.50mm_Horizontal"
-			(at 88.9 105.41 0)
+			(at 88.9 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14200,7 +14232,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 105.41 0)
+			(at 88.9 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14211,7 +14243,7 @@
 			)
 		)
 		(property "Description" "Loop antenna"
-			(at 88.9 105.41 0)
+			(at 88.9 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14977,7 +15009,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "easyeda2kicad:SOD-80_L3.5-W1.5-RD"
+		(property "Footprint" "locals:SOD-80_L3.5-W1.5-RD"
 			(at 50.8 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -14988,7 +15020,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf"
+		(property "Datasheet" ""
 			(at 50.8 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -14999,7 +15031,7 @@
 				)
 			)
 		)
-		(property "Description" "100V 0.15A standard switching diode, DO-35"
+		(property "Description" ""
 			(at 50.8 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -15022,6 +15054,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 50.8 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C68883"
 			(at 50.8 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -17648,7 +17691,7 @@
 	)
 	(symbol
 		(lib_id "power:+VSW")
-		(at 104.14 95.25 270)
+		(at 104.14 97.79 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17659,7 +17702,7 @@
 		(fields_autoplaced yes)
 		(uuid "b485760e-3837-488c-881f-1181d584e976")
 		(property "Reference" "#PWR074"
-			(at 100.33 95.25 0)
+			(at 100.33 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17670,7 +17713,7 @@
 			)
 		)
 		(property "Value" "+VSW"
-			(at 107.95 95.2499 90)
+			(at 107.95 97.7899 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17681,7 +17724,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 104.14 95.25 0)
+			(at 104.14 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17692,7 +17735,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 104.14 95.25 0)
+			(at 104.14 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17703,7 +17746,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+VSW\""
-			(at 104.14 95.25 0)
+			(at 104.14 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
