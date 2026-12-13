@@ -9,6 +9,8 @@
 #include "i2c.h"
 #include "hardware.h"
 
+#include "py32f0xx_bsp_printf.h"
+
 /*max timeout delay = 300ms*/
 
 void QuadEncoderTask()
@@ -95,6 +97,7 @@ void I2CSelectTask()
     {
         WAIT(I2CAcceptedAddress());
         currentSchedule = isI2CRead() ? Read : Write;
+        {BSP_UART_TxHex8(currentSchedule); BSP_UART_TxString(" I2C\r\n");}
         YIELD();
     }
 }
@@ -175,14 +178,11 @@ void I2CWriteTask()
     }
 }
 
-
-void gen();
-
-
 int main()
 {
     /*initialisations*/
     hardware_init();
+    BSP_USART_Config(9600);
     
     /*run tasks*/
     for(;;)
@@ -197,7 +197,8 @@ int main()
             case Write: I2CWriteTask(); break;
             default: ;
         }            
-        gen();
+        //BSP_UART_TxChar(0Xff);
+        //BSP_UART_TxString("Hello!\r\n");
     }
 }
 
