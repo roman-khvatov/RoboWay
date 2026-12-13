@@ -86,6 +86,10 @@
           ""
         ],
         [
+          "lib_footprint_mismatch|109855000|37465000|b738562a-64fb-47f6-aad9-695baaa10485|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
           "lib_footprint_mismatch|118110000|104140000|4c292414-9c08-440a-9596-067bc5ef6360|00000000-0000-0000-0000-000000000000",
           ""
         ],
@@ -215,7 +219,7 @@
         "min_track_width": 0.2,
         "min_via_annular_width": 0.125,
         "min_via_diameter": 0.4,
-        "solder_mask_to_copper_clearance": 0.09,
+        "solder_mask_to_copper_clearance": 0.005,
         "use_height_for_length_calcs": true
       },
       "teardrop_options": [

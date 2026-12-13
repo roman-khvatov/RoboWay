@@ -19033,7 +19033,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "locals:59170-1-S-00-C_LTF-M"
+		(property "Footprint" "locals:reed"
 			(at 212.09 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -19055,7 +19055,7 @@
 				)
 			)
 		)
-		(property "Description" "reed switch"
+		(property "Description" ""
 			(at 212.09 63.5 0)
 			(hide yes)
 			(show_name no)
