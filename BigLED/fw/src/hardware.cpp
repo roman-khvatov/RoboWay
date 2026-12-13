@@ -151,6 +151,8 @@ void I2CInit()
   LL_APB1_GRP1_ForceReset(LL_APB1_GRP1_PERIPH_I2C1);
   LL_APB1_GRP1_ReleaseReset(LL_APB1_GRP1_PERIPH_I2C1);
 
+  LL_I2C_Disable(I2C1);
+
   LL_I2C_InitTypeDef I2C_InitStruct;
   /*
    * Clock speed:
@@ -158,10 +160,13 @@ void I2CInit()
    * - fast     = 400khz
   */
   I2C_InitStruct.ClockSpeed      = LL_I2C_MAX_SPEED_FAST;
-  I2C_InitStruct.DutyCycle       = LL_I2C_DUTYCYCLE_16_9;
+  I2C_InitStruct.DutyCycle       = LL_I2C_DUTYCYCLE_2;
   I2C_InitStruct.OwnAddress1     = IntActiveHigh ? I2CAddress1 : I2CAddress2;
   I2C_InitStruct.TypeAcknowledge = LL_I2C_ACK;
   LL_I2C_Init(I2C1, &I2C_InitStruct);
+
+  LL_I2C_Enable(I2C1);
+  LL_I2C_AcknowledgeNextData(I2C1, LL_I2C_ACK);
 }
 
 // Initialize all hardware

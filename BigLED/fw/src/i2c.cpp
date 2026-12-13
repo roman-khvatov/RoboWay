@@ -4,6 +4,8 @@
 
 #include "i2c.h"
 
+#include "py32f0xx_bsp_printf.h"
+
 /*
 
 I2C communication flow:
@@ -58,10 +60,14 @@ bool I2CAcceptedAddress()
     //recieves requests from the host
     //===============================
     //
+
+    LL_I2C_AcknowledgeNextData(I2C1, LL_I2C_ACK);
+
     //ADDR bit read in the SR1 register and read from the SR2 register to clear the bit
     //
     if (!LL_I2C_IsActiveFlag_ADDR(I2C1)) return false;
     isCurentlyI2CReading = (LL_I2C_GetTransferDirection(I2C1) == LL_I2C_DIRECTION_READ);
+    LL_I2C_ClearFlag_ADDR(I2C1);
     return true;
 }
 
@@ -97,16 +103,18 @@ bool I2CReadReady()
 {
     isAborted = false;
     //ready to send data for a read request sent by host
-    if(LL_I2C_IsActiveFlag_RXNE(I2C1) || LL_I2C_IsActiveFlag_BTF(I2C1)) return true;
+    if(LL_I2C_IsActiveFlag_RXNE(I2C1) || LL_I2C_IsActiveFlag_BTF(I2C1)) {BSP_UART_TxString("RR\n"); return true;}
     if(LL_I2C_IsActiveFlag_STOP(I2C1))
     {
         LL_I2C_ClearFlag_STOP(I2C1);
         isAborted = true;
+        BSP_UART_TxString("Stop\n");
         return true;    
     }
     if(LL_I2C_IsActiveFlag_OVR(I2C1) || LL_I2C_IsActiveFlag_AF(I2C1) || LL_I2C_IsActiveFlag_BERR(I2C1))
     {
         isAborted = true;
+        BSP_UART_TxString("Error\n");
         I2CInit();
         return true;
     }

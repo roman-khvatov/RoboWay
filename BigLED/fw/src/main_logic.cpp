@@ -97,7 +97,7 @@ void I2CSelectTask()
     {
         WAIT(I2CAcceptedAddress());
         currentSchedule = isI2CRead() ? Read : Write;
-        {BSP_UART_TxHex8(currentSchedule); BSP_UART_TxString(" I2C\r\n");}
+//        {BSP_UART_TxHex8(currentSchedule); BSP_UART_TxString(" I2C Select\n");}
         YIELD();
     }
 }
@@ -113,6 +113,7 @@ void I2CReadTask()
     for(;;)
     {
         uint8_t cmd = I2CREAD();
+        {BSP_UART_TxHex8(cmd); BSP_UART_TxString(" I2C Read\n");}
 
         switch(cmd)
         {

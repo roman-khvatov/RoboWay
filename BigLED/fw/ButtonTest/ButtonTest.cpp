@@ -446,7 +446,7 @@ int ButtonTest::i2c_decode(QByteArray sent_data, QByteArray recv_data, int ack_c
     {
         mode = ML_Error;
         if (!ack_cnt) suff = " [NACK]";
-        else suff = QString::asprintf(" [ACK: %d &lt; %d]", ack_cnt, sent_data.size());
+        else suff = QString::asprintf(" [ACK: %d &lt; %d]", ack_cnt, sent_data.size() + recv_data.size());
     }
     if (sent_data.size() == 1) // No data to send
     {
