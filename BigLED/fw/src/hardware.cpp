@@ -159,7 +159,7 @@ void I2CInit()
    * - standard = 100khz
    * - fast     = 400khz
   */
-  I2C_InitStruct.ClockSpeed      = LL_I2C_MAX_SPEED_FAST;
+  I2C_InitStruct.ClockSpeed      = LL_I2C_MAX_SPEED_STANDARD; // LL_I2C_MAX_SPEED_FAST;
   I2C_InitStruct.DutyCycle       = LL_I2C_DUTYCYCLE_2;
   I2C_InitStruct.OwnAddress1     = IntActiveHigh ? I2CAddress1 : I2CAddress2;
   I2C_InitStruct.TypeAcknowledge = LL_I2C_ACK;

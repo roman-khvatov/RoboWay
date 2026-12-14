@@ -97,7 +97,7 @@ void ButtonTest::open_ch347()
     CH347Uart_GetDeviceInfor(0, &info);
     message(QString("  UART Description: ") + info.FuncDescStr);
 
-    if (!CH347I2C_Set(0, 2)) // 400 KHz
+    if (!CH347I2C_Set(0, 1)) // 100 KHz
     {
         message("I2C Set (400KHz) falure - open canceled", ML_Error);
         CH347CloseDevice(0);
