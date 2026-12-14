@@ -1,7 +1,9 @@
 ﻿#include <stdint.h>
+#include <algorithm>
 
 #include "btn_queue.h"
 #include "hardware.h"
+#include "queue.h"
 
 int8_t current_quadenc_value;
 
@@ -36,9 +38,7 @@ void ClearQuadEncValue()
 /////////////////////////////////////////////////////////////////////////////
 uint8_t ButtonsSetup[13]; // Setup of events of interest (bitset of ButtonState for each button)
 
-uint8_t ButtonsBuffer[64];
-uint8_t Read_PTR;
-uint8_t Size_PTR;
+Queue<uint8_t, 64> ButtonsBuffer;
 
 // Put Button event in queue (if we interested in this event for this Button)
 // On queue overflow patch last Button event to 'Overflow'
@@ -46,15 +46,7 @@ void SendButton(int buttonIndex, ButtonState state)
 {
     if((ButtonsSetup[buttonIndex] >> state) &1)
     {
-        if(Size_PTR < 64)
-        {
-            ButtonsBuffer[(Read_PTR + Size_PTR) &63] = state + ((buttonIndex +1) << 2);
-            Size_PTR++;
-        }
-        else
-        {
-            ButtonsBuffer[(Read_PTR + 63) &63] = 1;
-        }
+        ButtonsBuffer.push(state + ((buttonIndex +1) << 2), 1);
         SignalInterrupt(true);    
     }    
 }
@@ -62,26 +54,14 @@ void SendButton(int buttonIndex, ButtonState state)
 // Get total buttons in queue. Limit returned value by 'max_value'
 uint8_t GetTotalButtons(uint8_t max_value)
 {
-    if(Size_PTR > max_value)
-    {
-        return max_value;
-    }
-    else
-    {
-        return Size_PTR;
-    }
+    return std::min<uint8_t>(max_value, ButtonsBuffer.get_size());
 }
 
 // Fetch Button from queue. Returns 0 if no button in queue
 uint8_t GetButtonFromQueue()
 {
-    if(Size_PTR == 0) return 0;
-
-    uint8_t result = ButtonsBuffer[Read_PTR];
-    Read_PTR++;
-    Read_PTR &= 63;
-    Size_PTR--;
-    if (Size_PTR == 0 && current_quadenc_value == 0) SignalInterrupt(false);    
+    uint8_t result = ButtonsBuffer.get();
+    if (ButtonsBuffer.get_size() == 0 && current_quadenc_value == 0) SignalInterrupt(false);    
     return result;
 }
 
