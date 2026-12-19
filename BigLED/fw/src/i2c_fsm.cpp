@@ -1,7 +1,9 @@
 #include <stdint.h>
+#include <py32f0xx_ll_i2c.h>
 
 #include "i2c.h"
 #include "queue.h"
+#include "btn_queue.h"
 
 enum class I2CState {
     Idle,
@@ -23,7 +25,35 @@ enum I2CTags : int16_t {
     I2CT_Overflow = -3
 };
 
-void i2c_interrupt()
+inline bool I2CStop()
+{
+    if(!LL_I2C_IsActiveFlag_STOP(I2C1)) return false;
+    LL_I2C_ClearFlag_STOP(I2C1);
+    return true;    
+}
+
+inline bool I2CAF()
+{
+    if (!LL_I2C_IsActiveFlag_AF(I2C1)) return false;
+    LL_I2C_ClearFlag_AF(I2C1);
+    return true;    
+}
+
+
+inline bool I2CError()
+{
+    if(!(LL_I2C_IsActiveFlag_OVR(I2C1) || LL_I2C_IsActiveFlag_BERR(I2C1))) return false;
+    LL_I2C_ClearFlag_BERR(I2C1);
+    LL_I2C_ClearFlag_OVR(I2C1);
+    return true;
+}
+
+// Variables from 'main_logic.cpp'
+extern uint16_t buttonState;
+extern bool requestButtonState;
+//////////
+
+extern "C" void I2C1_IRQHandler()
 {
     static uint16_t tmp;
     static uint8_t counter;
@@ -31,8 +61,9 @@ void i2c_interrupt()
     switch(state)
     {
         case I2CState::Idle:
-            if (!I2CAcceptedAddress()) break;
-            if (isI2CRead()) {state = I2CState::Read; break;}
+        {
+            if (!LL_I2C_IsActiveFlag_ADDR(I2C1)) break;
+            if (LL_I2C_GetTransferDirection(I2C1) == LL_I2C_DIRECTION_READ) {state = I2CState::Read; break;}
             counter = 0;
             if (requestButtonState)
             {
@@ -61,6 +92,7 @@ void i2c_interrupt()
             }
             state = I2CState::SendBtns;
             break;
+        }
         case I2CState::Read:
             if (I2CReadReady())
             {
@@ -74,26 +106,30 @@ void i2c_interrupt()
                 state = I2CState::Idle;
                 break;
             }
-            if (I2CError())
+            if (I2CError() || I2CAF())
             {
-                i2c_read_queue.push(I2CT_Error, I2CT_Overflow);
+                i2c_read_queue.push(I2CT_Error, I2CT_Error);
                 state = I2CState::Idle;
                 break;
             }
             break;
+
+#define COMMON_WRITE \
+            if (I2CStop() || I2CAF())                          \
+            {                                                  \
+                state = I2CState::Idle;                        \
+                break;                                         \
+            }                                                  \
+            if (I2CError())                                    \
+            {                                                  \
+                i2c_read_queue.push(I2CT_Error, I2CT_Error);   \
+                state = I2CState::Idle;                        \
+                break;                                         \
+            }                                                  \
+            if (!I2CWriteReady()) break
+
         case I2CState::SendB2:
-            if (I2CStop())
-            {
-                state = I2CState::Idle;
-                break;
-            }
-            if (I2CError())
-            {
-                i2c_read_queue.push(I2CT_Error, I2CT_Overflow);
-                state = I2CState::Idle;
-                break;
-            }
-            if (!I2CWriteReady()) break;
+            COMMON_WRITE;
             I2CWriteData(tmp);
             tmp = GetQuadEncValueAndReset();
             if (tmp)
@@ -104,36 +140,15 @@ void i2c_interrupt()
             state = I2CState::SendBtn1;
             break;           
         case I2CState::SendQEnc:
-            if (I2CStop())
-            {
-                state = I2CState::Idle;
-                break;
-            }
-            if (I2CError())
-            {
-                i2c_read_queue.push(I2CT_Error, I2CT_Overflow);
-                state = I2CState::Idle;
-                break;
-            }
-            if (!I2CWriteReady()) break;
+            COMMON_WRITE;
             I2CWriteData( tmp | 0x80);
             state = I2CState::SendBtn1;
             break;           
         case I2CState::SendBtn1:
-            if (I2CStop())
-            {
-                state = I2CState::Idle;
-                break;
-            }
-            if (I2CError())
-            {
-                i2c_read_queue.push(I2CT_Error, I2CT_Overflow);
-                state = I2CState::Idle;
-                break;
-            }
-            if (!I2CWriteReady()) break;
+        {
+            COMMON_WRITE;
             I2CWriteData(GetButtonFromQueue());
-            cnt = GetTotalButtons(64+counter);
+            uint8_t cnt = GetTotalButtons(64+counter);
             if(cnt > counter && cnt > 1)
             {
                 counter = cnt-counter-1;
@@ -142,37 +157,15 @@ void i2c_interrupt()
             }
             state = I2CState::SendBtns;
             break;
+        }
         case I2CState::SendCounter:
-            if (I2CStop())
-            {
-                state = I2CState::Idle;
-                break;
-            }
-            if (I2CError())
-            {
-                i2c_read_queue.push(I2CT_Error, I2CT_Overflow);
-                state = I2CState::Idle;
-                break;
-            }
-            if (!I2CWriteReady()) break;
+            COMMON_WRITE;
             I2CWriteData(counter);
             state = I2CState::SendBtns;
             break;
         case I2CState::SendBtns:
-            if (I2CStop())
-            {
-                state = I2CState::Idle;
-                break;
-            }
-            if (I2CError())
-            {
-                i2c_read_queue.push(I2CT_Error, I2CT_Overflow);
-                state = I2CState::Idle;
-                break;
-            }
-            if (!I2CWriteReady()) break;
+            COMMON_WRITE;
             I2CWriteData(GetButtonFromQueue());
             break;            
     }
-    // reset INT flag !!!
 }

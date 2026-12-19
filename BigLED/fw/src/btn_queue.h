@@ -30,6 +30,9 @@ int8_t GetQuadEncValue();
 // Clear current QEncode value
 void ClearQuadEncValue();
 
+// Return current QEncode value and rest it
+int8_t GetQuadEncValueAndReset();
+
 // Get total buttons in queue. Limit returned value by 'max_value'
 uint8_t GetTotalButtons(uint8_t max_value);
 

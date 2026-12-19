@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include "threads.h"
 
 template<class Item, const size_t Size>
 class Queue {
@@ -12,6 +13,7 @@ class Queue {
 public:
     bool push(Item value)
     {
+        Lock lock;
         if (size < Size)
         {
             buffer[(read_ptr + size) & Mask] = value;
@@ -23,11 +25,13 @@ public:
 
     void patch_last(Item value)
     {
+        Lock lock;
         buffer[(read_ptr + size - 1) & Mask] = value;
     }
 
     bool push(Item value, Item overflow)
     {
+        Lock lock;
         if (push(value)) return true;
         patch_last(overflow);
         return false;
@@ -37,6 +41,7 @@ public:
 
     Item get()
     {
+        Lock lock;
         if (!size) return {};
         Item result = buffer[read_ptr];
         ++read_ptr &= Mask;

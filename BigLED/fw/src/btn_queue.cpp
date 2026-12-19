@@ -4,6 +4,7 @@
 #include "btn_queue.h"
 #include "hardware.h"
 #include "queue.h"
+#include "threads.h"
 
 int8_t current_quadenc_value;
 
@@ -35,6 +36,15 @@ void ClearQuadEncValue()
     current_quadenc_value = 0;        
     if (!GetTotalButtons(1)) SignalInterrupt(false);    
 }
+
+int8_t GetQuadEncValueAndReset()
+{
+    Lock lock;
+    int8_t result = GetQuadEncValue();
+    ClearQuadEncValue();
+    return result;
+}
+
 /////////////////////////////////////////////////////////////////////////////
 uint8_t ButtonsSetup[13]; // Setup of events of interest (bitset of ButtonState for each button)
 

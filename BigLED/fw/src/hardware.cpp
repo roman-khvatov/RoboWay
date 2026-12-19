@@ -148,8 +148,11 @@ static void APP_GPIOConfig(void)
 
 void I2CInit()
 {
+  NVIC_DisableIRQ(I2C1_IRQn);
+
   LL_APB1_GRP1_ForceReset(LL_APB1_GRP1_PERIPH_I2C1);
   LL_APB1_GRP1_ReleaseReset(LL_APB1_GRP1_PERIPH_I2C1);
+
 
   LL_I2C_Disable(I2C1);
 
@@ -167,6 +170,13 @@ void I2CInit()
 
   LL_I2C_Enable(I2C1);
   LL_I2C_AcknowledgeNextData(I2C1, LL_I2C_ACK);
+
+  LL_I2C_EnableIT_EVT(I2C1);
+  LL_I2C_EnableIT_BUF(I2C1);
+  LL_I2C_EnableIT_ERR(I2C1);
+
+  NVIC_SetPriority(I2C1_IRQn, 1);
+  NVIC_EnableIRQ(I2C1_IRQn);
 }
 
 // Initialize all hardware
