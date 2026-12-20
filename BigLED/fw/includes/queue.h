@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
-#include "threads.h"
+#include "locker.h"
 
 template<class Item, const size_t Size>
 class Queue {
@@ -39,10 +39,10 @@ public:
 
     size_t get_size() const {return size;}
 
-    Item get()
+    Item get(Item default_value = {})
     {
         Lock lock;
-        if (!size) return {};
+        if (!size) return default_value;
         Item result = buffer[read_ptr];
         ++read_ptr &= Mask;
         size--;

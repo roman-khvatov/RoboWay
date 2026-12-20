@@ -4,6 +4,7 @@
 
 // Initialize all hardware
 void hardware_init();
+void I2CInit();
 
 // Engage Int line - turn it to output and set appropriate Int level
 void EnableInterrupt();

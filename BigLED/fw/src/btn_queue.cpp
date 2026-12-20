@@ -5,25 +5,33 @@
 #include "hardware.h"
 #include "queue.h"
 #include "threads.h"
+#include "locker.h"
+
 
 int8_t current_quadenc_value;
 
 // +/- 1 to QEncoder value. Avoid overflow (+/- 64 is maximum QEncoder value)
 void SendQuadEncoderValue(int delta)
 {
-    current_quadenc_value += delta;
-    if(current_quadenc_value > 64)
+    bool signal;
     {
-        current_quadenc_value = 64;
+        Lock lock;
+        current_quadenc_value += delta;
+        if(current_quadenc_value > 64)
+        {
+            current_quadenc_value = 64;
+        }
+        else if(current_quadenc_value < -64)
+        {
+            current_quadenc_value = -64;
+        }
+        signal = current_quadenc_value != 0;
     }
-    else if(current_quadenc_value < -64)
-    {
-        current_quadenc_value = -64;
-    }
-    if (current_quadenc_value) SignalInterrupt(true);    
+    if (signal) SignalInterrupt(true);    
 
 }
 
+#if 0
 // Return current QEncode value
 int8_t GetQuadEncValue()
 {
@@ -36,12 +44,19 @@ void ClearQuadEncValue()
     current_quadenc_value = 0;        
     if (!GetTotalButtons(1)) SignalInterrupt(false);    
 }
+#endif
 
 int8_t GetQuadEncValueAndReset()
 {
-    Lock lock;
-    int8_t result = GetQuadEncValue();
-    ClearQuadEncValue();
+    bool signal;
+    int8_t result;
+    {
+        Lock lock;
+        result = current_quadenc_value;
+        current_quadenc_value = 0;        
+        signal = !GetTotalButtons(1); 
+    }
+    if (signal) SignalInterrupt(false);
     return result;
 }
 

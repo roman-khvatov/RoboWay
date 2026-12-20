@@ -68,23 +68,6 @@ inline constexpr unsigned operator ""_mks(unsigned long long val)
     waitAborted; \
 })
 
-
-
-class Lock {
-    uint32_t primask;
-public:
-    Lock()
-    {
-        primask = __get_PRIMASK();
-        __disable_irq();
-    }
-
-    ~Lock()
-    {
-        __set_PRIMASK(primask);
-    }
-};
-
 /* How to use:
 
 task definition:

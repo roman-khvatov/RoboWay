@@ -1,9 +1,8 @@
 #include <stdint.h>
 #include <py32f0xx_ll_i2c.h>
 
-#include "i2c.h"
-#include "queue.h"
 #include "btn_queue.h"
+#include "main_logic.h"
 
 enum class I2CState {
     Idle,
@@ -17,13 +16,7 @@ enum class I2CState {
 
 static I2CState state = I2CState::Idle;
 
-Queue<int16_t, 64> i2c_read_queue;
-
-enum I2CTags : int16_t {
-    I2CT_Stop = -1,
-    I2CT_Error = -2,
-    I2CT_Overflow = -3
-};
+I2CQueue i2c_read_queue;
 
 inline bool I2CStop()
 {
@@ -48,10 +41,28 @@ inline bool I2CError()
     return true;
 }
 
-// Variables from 'main_logic.cpp'
-extern uint16_t buttonState;
-extern bool requestButtonState;
-//////////
+inline uint8_t I2CReadData()
+{
+    //returns read data if I2CReadReady is true
+    return LL_I2C_ReceiveData8(I2C1);
+}
+
+inline void I2CWriteData(uint8_t data)
+{
+    //returns write data if I2CWriteReady is true
+    LL_I2C_TransmitData8(I2C1, data);
+}
+
+inline bool I2CReadReady()
+{
+    return (LL_I2C_IsActiveFlag_RXNE(I2C1) || LL_I2C_IsActiveFlag_BTF(I2C1));
+}
+
+inline bool I2CWriteReady()
+{
+    return (LL_I2C_IsActiveFlag_TXE(I2C1) || LL_I2C_IsActiveFlag_BTF(I2C1));
+}
+
 
 extern "C" void I2C1_IRQHandler()
 {
