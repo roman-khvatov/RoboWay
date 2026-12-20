@@ -31,21 +31,6 @@ void SendQuadEncoderValue(int delta)
 
 }
 
-#if 0
-// Return current QEncode value
-int8_t GetQuadEncValue()
-{
-    return current_quadenc_value;    
-}
-
-// Clear current QEncode value
-void ClearQuadEncValue()
-{
-    current_quadenc_value = 0;        
-    if (!GetTotalButtons(1)) SignalInterrupt(false);    
-}
-#endif
-
 int8_t GetQuadEncValueAndReset()
 {
     bool signal;

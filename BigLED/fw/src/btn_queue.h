@@ -24,12 +24,6 @@ void SendButton(int buttonIndex, ButtonState state);
 // +/- 1 to QEncoder value. Avoid overflow (+/- 64 is maximum QEncoder value)
 void SendQuadEncoderValue(int delta);
 
-// Return current QEncode value
-int8_t GetQuadEncValue();
-
-// Clear current QEncode value
-void ClearQuadEncValue();
-
 // Return current QEncode value and rest it
 int8_t GetQuadEncValueAndReset();
 

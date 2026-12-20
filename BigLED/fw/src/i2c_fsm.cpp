@@ -43,7 +43,6 @@ inline bool I2CError()
 
 inline uint8_t I2CReadData()
 {
-    //returns read data if I2CReadReady is true
     return LL_I2C_ReceiveData8(I2C1);
 }
 

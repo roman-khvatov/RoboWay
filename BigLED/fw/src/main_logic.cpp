@@ -83,30 +83,6 @@ void AutoRepeatTask()
     }
 }
 
-#if 0
-enum I2CTaskSchedule
-{
-    Idle,
-    Read,
-    Write,
-} currentSchedule;
-
-void I2CSelectTask()
-{
-    THREAD();
-    for(;;)
-    {
-        WAIT(I2CAcceptedAddress());
-        currentSchedule = isI2CRead() ? Read : Write;
-//        {BSP_UART_TxHex8(currentSchedule); BSP_UART_TxString(" I2C Select\n");}
-        YIELD();
-    }
-}
-
-#define I2CREAD()       ( {WAIT(I2CReadReady());  if(I2CAborted()) {currentSchedule = Idle; RESTART();}; I2CReadData();} )
-#define I2CWRITE(data) do {WAIT(I2CWriteReady()); if(I2CAborted()) {currentSchedule = Idle; RESTART();}; I2CWriteData(data);} while (0)
-#endif
-
 #define I2CREAD() \
 ({                                                       \
     int16_t cmd = i2c_read_queue.get(I2CT_None);         \
@@ -158,41 +134,6 @@ void I2CReadTask()
     RESTART();
 }
 
-#if 0
-void I2CWriteTask()
-{
-    THREAD();
-    for(;;)
-    {
-        static uint16_t tmp;
-        static uint8_t counter;
-        counter = 0;
-        if(requestButtonState)
-        {
-            requestButtonState = false;
-            tmp = buttonState;
-            counter = GetTotalButtons(7);
-            tmp |= counter << 12;
-            I2CWRITE(tmp);
-            I2CWRITE(tmp >> 8);
-        }
-        tmp = GetQuadEncValue();
-        if(tmp != 0)
-        {
-            ClearQuadEncValue();
-            I2CWRITE( tmp | 0x80);
-        }
-        I2CWRITE(GetButtonFromQueue());
-        tmp = GetTotalButtons(64+counter);
-        if(tmp > counter && tmp > 1)
-        {
-            I2CWRITE(tmp-counter-1);
-        }
-        for(;;) I2CWRITE(GetButtonFromQueue()); 
-    }
-}
-#endif
-
 int main()
 {
     /*initialisations*/
@@ -205,13 +146,6 @@ int main()
         QuadEncoderTask();
         ButtonsTask();
         AutoRepeatTask();
-//        if(currentSchedule == Idle) I2CSelectTask();
-//        switch(currentSchedule)
-//        {
-//            case Read: I2CReadTask(); break;
-//            case Write: I2CWriteTask(); break;
-//            default: ;
-//        }            
         I2CReadTask();
         //BSP_UART_TxChar(0Xff);
         //BSP_UART_TxString("Hello!\r\n");
