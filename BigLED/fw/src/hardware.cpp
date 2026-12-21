@@ -141,7 +141,7 @@ static void APP_GPIOConfig(void)
   LL_GPIO_Init(GPIOF, &GPIO_InitStruct);
 
   IntActiveHigh = LL_GPIO_IsInputPinSet(PORT_INT, PIN_INT);
-  if(IntActiveHigh) LL_GPIO_SetPinMode(PORT_INT, PIN_INT, LL_GPIO_MODE_OUTPUT);
+  if(IntActiveHigh) LL_GPIO_SetOutputPin(PORT_INT, PIN_INT);
   else LL_GPIO_ResetOutputPin(PORT_INT, PIN_INT); 
   LL_GPIO_SetPinMode(PORT_INT, PIN_INT, LL_GPIO_MODE_OUTPUT);
 }
@@ -167,6 +167,8 @@ void I2CInit()
   I2C_InitStruct.OwnAddress1     = IntActiveHigh ? I2CAddress1 : I2CAddress2;
   I2C_InitStruct.TypeAcknowledge = LL_I2C_ACK;
   LL_I2C_Init(I2C1, &I2C_InitStruct);
+
+  LL_I2C_EnableClockStretching(I2C1);
 
   LL_I2C_Enable(I2C1);
   LL_I2C_AcknowledgeNextData(I2C1, LL_I2C_ACK);
